@@ -16,7 +16,7 @@ math-field{width:100%;background:#fff;color:#111;border-radius:10px;border:2px s
 .cd{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:22px 0}.cd div{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:12px 16px;color:var(--mu);font-size:.85rem}.cd b{display:block;color:var(--ink);font-size:1.25rem}.cd .r{border-color:var(--ok);background:#0a2e17}.cd .r b{font-size:1.5rem}
 .th{display:flex;justify-content:space-between;align-items:center;margin:8px 0}.th b{font-size:1.05rem}.tw{overflow:auto;border:1px solid var(--ln);border-radius:12px}
 table{border-collapse:collapse;width:100%}th{background:#2a3850;padding:10px;text-align:right;white-space:nowrap}td{padding:8px 10px;text-align:right;border-top:1px solid var(--ln);white-space:nowrap}tr.f td{background:#14532d;font-weight:700}tr.f td:last-child{color:#4ade80}
-.ch{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:14px;margin-top:20px}.err{color:#f87171;margin-top:12px}
+.ch{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:14px;margin-top:20px}.gr{display:grid;gap:6px;align-items:center;color:var(--mu);font-size:.8rem;min-width:max-content}.gr input{width:100%;text-align:right;padding:7px}.err{color:#f87171;margin-top:12px}
 .hm{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}.hm .pn h3{color:var(--ac);margin:0 0 8px;font-size:1rem}
 #ib{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--pn);border:1px solid var(--ac);border-radius:14px;padding:10px 12px;display:flex;gap:12px;align-items:center;z-index:9;width:min(560px,94vw)}#ib span{flex:1}
 @media(max-width:800px){#bg{display:block}nav{position:fixed;left:-280px;top:50px;z-index:8;background:var(--bg);transition:left .2s}nav.o{left:0}main{padding:16px 14px 100px}}
@@ -3195,23 +3195,79 @@ function nav(){$('#nv').innerHTML=`<a data-m="" class="${cur?'':'on'}">🏠 Inic
 function go(m){cur=m;nav();scrollTo(0,0);m?page(m):home()}
 function home(){$('#mn').innerHTML=`<h1>Métodos Numéricos</h1><p class="bc">Ordenado como el libro de Chapra. Cada método replica su hoja de Excel.</p><div class="hm">`+MENU.map(([t,l],i)=>`<div class="pn"><h3>${i+1}. ${t}</h3>${l.map(m=>`<div><a style="cursor:pointer;color:${M[m]?'#e6ecf5':'#5d6b84'}" onclick="go('${m}')">${m}</a></div>`).join('')}</div>`).join('')+`</div>`}
 const sec=m=>MENU.find(s=>s[1].includes(m))[0];
+let dd=6;const N=v=>v==null||v===''?'—':typeof v=='string'?v:Number.isInteger(v)?v:(Math.abs(v)<1e-4&&v!=0?v.toExponential(4):v.toFixed(dd));
+const TB=(t,c,r,fin)=>`<div class="th"><b>${t}</b>${/iteraciones/.test(t)?'<button class="s cp">Copiar para Excel</button>':''}</div><div class="tw"><table><tr>${c.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map((w,i)=>`<tr class="${fin&&i==r.length-1?'f':''}">${w.map(v=>`<td>${N(v)}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const CD=a=>`<div class="cd">${a.map(([l,v,c])=>`<div class="${c||''}">${l}<b>${v}</b></div>`).join('')}</div>`;
+const legacy=(D,p)=>{const R=D.run(p),L=R[R.length-1];return{cards:[['N° de iteraciones',L.v[0]],['Error aproximado',(+L.e).toFixed(6)+' %'],['Error soportado',(+p.es).toFixed(6)+' %'],['Raíz aproximada',(+L.root).toFixed(dd),'r']],warn:L.fin?'':`No llegó al error soportado en ${p.max} iteraciones.`,tables:[{t:'Tabla de iteraciones',c:D.cols.concat('Es (%)'),r:R.map(r=>r.v.concat(r.fin?'fin':'—')),fin:L.fin}],chart:{f:p.f,xs:R.map(r=>r.x),root:L.root,l:D.ch,lo:p.xl,hi:p.xu}}};
+const J=a=>a.map(r=>r.slice());const EYE=n=>Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>+(i==j)));
+const mt=(t,A)=>({t,c:['',...A[0].map((_,j)=>j+1)],r:A.map((r,i)=>['F'+(i+1),...r])});
+const AX=(A,x)=>A.map(r=>r.reduce((s,v,j)=>s+v*x[j],0));
+const rtab=(d,x,A,B)=>{const ax=AX(A,x);return{t:'Resultados y validación',c:['Incógnita',...(d?['D']:[]),'Valor','A·X','B'],r:x.map((v,i)=>['X'+(i+1),...(d?[d[i]]:[]),v,ax[i],B[i]])}};
+const cardsX=(x)=>x.map((v,i)=>['X'+(i+1),v.toFixed(dd),'r']);
+function luS({A,B}){const n=A.length,L=EYE(n),U=J(A);for(let k=0;k<n-1;k++){if(!U[k][k])throw Error('Pivote cero: la hoja tampoco usa pivoteo');for(let i=k+1;i<n;i++){const f=U[i][k]/U[k][k];L[i][k]=f;for(let j=k;j<n;j++)U[i][j]-=f*U[k][j];U[i][k]=0}}
+ const d=[];for(let i=0;i<n;i++){let s=B[i];for(let j=0;j<i;j++)s-=L[i][j]*d[j];d[i]=s}const x=[];for(let i=n-1;i>=0;i--){let s=d[i];for(let j=i+1;j<n;j++)s-=U[i][j]*x[j];x[i]=s/U[i][i]}
+ return{cards:cardsX(x),tables:[mt('Matriz L',L),mt('Matriz U',U),rtab(d,x,A,B)]}}
+function chol({A,B}){const n=A.length,L=A.map(r=>r.map(()=>0));for(let i=0;i<n;i++)for(let j=0;j<=i;j++){let s=A[i][j];for(let k=0;k<j;k++)s-=L[i][k]*L[j][k];if(i==j){if(s<=0)throw Error('La matriz debe ser simétrica y definida positiva');L[i][i]=Math.sqrt(s)}else L[i][j]=s/L[j][j]}
+ const d=[];for(let i=0;i<n;i++){let s=B[i];for(let k=0;k<i;k++)s-=L[i][k]*d[k];d[i]=s/L[i][i]}const x=[];for(let i=n-1;i>=0;i--){let s=d[i];for(let k=i+1;k<n;k++)s-=L[k][i]*x[k];x[i]=s/L[i][i]}
+ return{cards:cardsX(x),tables:[mt('Matriz L',L),rtab(d,x,A,B)]}}
+function thomas({A,B}){const n=A.length,e=A.map((r,i)=>i?r[i-1]:0),f=A.map((r,i)=>r[i]),g=A.map((r,i)=>i<n-1?r[i+1]:0),r=B.slice(),e0=e.slice();for(let i=1;i<n;i++){e[i]=e[i]/f[i-1];f[i]-=e[i]*g[i-1];r[i]-=e[i]*r[i-1]}
+ const x=[];x[n-1]=r[n-1]/f[n-1];for(let i=n-2;i>=0;i--)x[i]=(r[i]-g[i]*x[i+1])/f[i];
+ return{cards:cardsX(x),tables:[{t:'Vectores de la factorización',c:['i','e (L)','f (diagonal de U)','g','r'],r:x.map((_,i)=>[i+1,e[i],f[i],g[i],r[i]])},rtab(null,x,A,B)]}}
+function gs({A,B,X0,es,max}){const n=A.length,x=X0.slice(),rows=[[0,...x,...x.map(()=>''),'—']];let fin=false;for(let it=1;it<=+max;it++){const E=[];for(let i=0;i<n;i++){let s=B[i];for(let j=0;j<n;j++)if(j!=i)s-=A[i][j]*x[j];const v=s/A[i][i];E.push(Math.abs((v-x[i])/v)*100);x[i]=v}
+ fin=E.every(v=>v<=+es);rows.push([it,...x,...E,fin?'fin':'—']);if(fin)break}
+ return{cards:[['N° de iteraciones',rows.length-1],['Error soportado',(+es).toFixed(6)+' %'],...cardsX(x)],warn:fin?'':`No llegó al error soportado en ${max} iteraciones.`,tables:[{t:'Tabla de iteraciones',c:['No. Ite.',...x.map((_,i)=>'X'+(i+1)),...x.map((_,i)=>'Ea'+(i+1)+' (%)'),'Es (%)'],r:rows,fin},rtab(null,x,A,B)]}}
+const SY=(n,A,B,o)=>({n,def:{n,A,B,X:Array(n).fill(0)},fix:o.fix,x0:o.x0});
+const LA=[[25,-3,5,-2,1,-4,2,-1,3,-2],[-4,30,2,-5,3,1,-2,4,-1,2],[3,-2,28,4,-3,2,-1,5,-4,1],[-1,4,-3,32,2,-5,3,-2,1,-4],[2,-1,4,-3,27,5,-2,1,-4,3],[-5,2,-1,4,-2,29,3,-4,2,1],[1,-4,3,-2,5,-1,31,2,-3,4],[-2,3,-5,1,-4,2,-1,26,4,-3],[4,-1,2,-4,3,-2,5,-1,30,2],[-3,5,-2,3,-1,4,-4,2,-5,28]];
+const fx=(k,d)=>({k,t:'m',l:'f(x)',d});
+Object.assign(M,{
+"Müller":{in:[fx('f','x^3-13x-12'),{k:'x0',l:'X0',d:'4.5'},{k:'x1',l:'X1',d:'5.5'},{k:'x2',l:'X2',d:'5'},...R5.map((c,i)=>i?c:{...c,d:'0.1'})],
+ res(p){const f=fn(p.f);let x0=+p.x0,x1=+p.x1,x2=+p.x2,R=[],fin=false,root=x2,e=null;const C=['No. Ite.','X0','X1','X2','f(X0)','f(X1)','f(X2)','h0','h1','δ0','δ1','a','b','c','X3','Ea (%)','Es (%)'];
+  for(let i=1;i<=+p.max;i++){const f0=f(x0),f1=f(x1),f2=f(x2),h0=x1-x0,h1=x2-x1,d0=(f1-f0)/h0,d1=(f2-f1)/h1,a=(d1-d0)/(h1+h0),b=a*h1+d1,c=f2,q=b*b-4*a*c;
+   if(q<0){R.push([i,x0,x1,x2,f0,f1,f2,h0,h1,d0,d1,a,b,c,'Raíz Im.','—','—']);break}
+   const sq=Math.sqrt(q),x3=b>0?x2+(-2*c)/(b+sq):x2+(-2*c)/(b-sq);e=Math.abs((x3-x2)/x3)*100;fin=i>1&&e<+p.es;root=x3;R.push([i,x0,x1,x2,f0,f1,f2,h0,h1,d0,d1,a,b,c,x3,e,fin?'fin':'—']);if(fin)break;x0=x1;x1=x2;x2=x3}
+  return{cards:[['N° de iteraciones',R.length],['Error aproximado',e==null?'—':e.toFixed(6)+' %'],['Error soportado',(+p.es).toFixed(6)+' %'],['Raíz aproximada',root.toFixed(dd),'r']],warn:fin?'':'No convergió a una raíz real (raíz imaginaria o límite de iteraciones).',tables:[{t:'Tabla de iteraciones',c:C,r:R,fin}],chart:{f:p.f,xs:R.map(r=>r[14]).filter(v=>typeof v=='number'),root,l:'X3 por iteración'}}}},
+"Bairstow":{in:[{k:'co',t:'s',l:'Coeficientes, de mayor a menor grado (separados por espacio)',d:'1 -3.5 2.75 2.125 -3.875 1.25'},{k:'r',l:'r inicial',d:'-1'},{k:'s',l:'s inicial',d:'-1'},...R5.map((c,i)=>i?c:{...c,d:'0.1'})],
+ res(p){let a=p.co.trim().split(/[;\s]+/).map(v=>+v.replace(',','.')).reverse();if(a.some(isNaN)||a.length<3)throw Error('Escribe al menos 3 coeficientes numéricos');const T=[],roots=[],syn=(a,r,s)=>{const n=a.length-1,b=Array(n+1);b[n]=a[n];b[n-1]=a[n-1]+r*b[n];for(let i=n-2;i>=0;i--)b[i]=a[i]+r*b[i+1]+s*b[i+2];return b};
+  const quad=(B,C)=>{const q=B*B+4*C,h=B/2;return q>=0?[(h+Math.sqrt(q)/2),(h-Math.sqrt(q)/2)]:[`${N(h)} + ${N(Math.sqrt(-q)/2)}i`,`${N(h)} − ${N(Math.sqrt(-q)/2)}i`]};let pass=0,ok=true,r=+p.r,s=+p.s;
+  while(a.length-1>2){pass++;const n=a.length-1;let rows=[],fin=false;
+   for(let it=1;it<=+p.max;it++){const b=syn(a,r,s),c=Array(n+1);c[n]=b[n];c[n-1]=b[n-1]+r*c[n];for(let i=n-2;i>=1;i--)c[i]=b[i]+r*c[i+1]+s*c[i+2];
+    const det=c[2]*c[2]-c[1]*c[3],dr=(c[3]*b[0]-b[1]*c[2])/det,ds=(c[1]*b[1]-c[2]*b[0])/det;r+=dr;s+=ds;fin=Math.abs(ds/s)*100<+p.es;rows.push([it,r,s,dr,ds,Math.abs(dr/r)*100,Math.abs(ds/s)*100,fin?'fin':'—']);if(fin)break}
+   ok=ok&&fin;T.push({t:`Pasada ${pass}: polinomio de grado ${n}`,c:['No. Ite.','r','s','Δr','Δs','Ea,r (%)','Ea,s (%)','Es (%)'],r:rows,fin});roots.push(...quad(r,s));a=syn(a,r,s).slice(2)}
+  if(a.length==3)roots.push(...quad(-a[1]/a[2],-a[0]/a[2]));else roots.push(-a[0]/a[1]);
+  return{cards:[['Pasadas',pass],['Raíces encontradas',roots.length,'r']],warn:ok?'':'Alguna pasada no llegó al error soportado.',tables:[...T,{t:'Raíces',c:['#','Raíz'],r:roots.map((v,i)=>[i+1,v])}]}}},
+"Descomposición LU 3×3":{sys:SY(3,[[5,1,0],[2,6,1],[0,1,7]],[6,8,12],{fix:1}),in:[],res:luS},
+"Descomposición LU 10×10":{sys:SY(10,LA,[15,-22,38,-10,27,-31,44,-18,33,12],{fix:1}),in:[],res:luS},
+"Cholesky":{sys:SY(3,[[6,15,55],[15,55,225],[55,225,979]],[1,1,1],{}),in:[],res:chol},
+"Thomas (tridiagonal)":{sys:SY(4,[[2.04,-1,0,0],[-1,2.04,-1,0],[0,-1,2.04,-1],[0,0,-1,2.04]],[40.8,.8,.8,200.8],{}),in:[],res:thomas},
+"Gauss-Seidel":{sys:SY(3,[[3,-.1,-.2],[.1,7,-.3],[.3,-.2,10]],[7.85,-19.3,71.4],{x0:1}),in:R5,res:gs}});
+const gcell=(S,i,c)=>$(`[data-i="${i}"][data-c="${c}"]`);
+function gridHTML(S){const n=S.n,D=S.d,hd=['',...Array.from({length:n},(_,j)=>'A'+(j+1)),'B',...(S.x0?['X₀']:[])];let h=`<div class="gr" style="grid-template-columns:auto repeat(${hd.length-1},minmax(56px,84px))">`+hd.map(v=>`<span>${v}</span>`).join('');
+ for(let i=0;i<n;i++){h+=`<span>F${i+1}</span>`;for(let c=0;c<hd.length-1;c++){const v=c<n?D.A[i][c]:c==n?D.B[i]:D.X[i];h+=`<input data-i="${i}" data-c="${c}" value="${v??0}" inputmode="decimal">`}}return h+'</div>'}
+function gridRead(S){const n=S.n,g=(i,c)=>+gcell(S,i,c).value.replace(',','.'),R={A:[],B:[],X0:[]};for(let i=0;i<n;i++){R.A.push(Array.from({length:n},(_,j)=>g(i,j)));R.B.push(g(i,n));R.X0.push(S.x0?g(i,n+1):0)}
+ if([...R.A.flat(),...R.B,...R.X0].some(isNaN))throw Error('Hay celdas vacías o con texto en la cuadrícula');return R}
+function gridSave(S){const R=gridRead(S);S.d={A:R.A,B:R.B,X:R.X0}}
+function gridResize(S,n){const o=S.d,f=(v,i,j)=>(o.A[i]&&o.A[i][j]!=null)?o.A[i][j]:0;S.d={A:Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>f(0,i,j))),B:Array.from({length:n},(_,i)=>o.B[i]??0),X:Array.from({length:n},(_,i)=>o.X[i]??0)};S.n=n}
+const draw=c=>{const f=fn(c.f),xs=c.xs,ex=[c.lo,c.hi].filter(v=>v!=null&&v!==''&&!isNaN(+v)).map(Number),lo=Math.min(...xs,...ex),hi=Math.max(...xs,...ex),w=(hi-lo||1)*.4,pts=[];
+ for(let i=0;i<=150;i++){const x=lo-w+(hi-lo+2*w)*i/150,y=f(x);if(isFinite(y))pts.push({x,y})}const t={ticks:{color:'#8d9bb3'},grid:{color:'#22314c'}};chart&&chart.destroy();
+ chart=new Chart($('#cv'),{type:'scatter',data:{datasets:[{label:'f(x)',data:pts,showLine:true,pointRadius:0,borderColor:'#38bdf8'},{label:'Eje x',data:[{x:lo-w,y:0},{x:hi+w,y:0}],showLine:true,pointRadius:0,borderColor:'#94a3b8',borderDash:[5,5]},{label:c.l,data:xs.map(x=>({x,y:0})),backgroundColor:'#a78bfa',pointRadius:5},{label:'Raíz',data:[{x:c.root,y:0}],backgroundColor:'#22c55e',pointRadius:7}]},options:{scales:{x:t,y:t},plugins:{legend:{labels:{color:'#e6ecf5'}}}}})};
 function page(m){const D=M[m],h=`<div class="bc"><a onclick="go('')">Inicio</a> › ${sec(m)}</div><h1>${m}</h1>`;
  if(!D){$('#mn').innerHTML=h+'<div class="pn">Este método se agrega en la siguiente entrega.</div>';return}
- const F=()=>D.in.map(c=>c.t=='m'?`<div class="w"><label>${c.l}</label><math-field id="i_${c.k}" data-d="${c.d.replace(/"/g,'&quot;')}"></math-field></div>`:`<div><label>${c.l}</label><input id="i_${c.k}" value="${c.d}" inputmode="decimal"></div>`).join('');
- $('#mn').innerHTML=h+`<div class="pn"><div class="g">${F()}</div><div class="bt"><button class="p" id="ca">Calcular</button><button class="s" id="rs">Restablecer ejemplo</button></div></div><div id="out"></div>`;
- const reset=()=>D.in.forEach(c=>{const e=$('#i_'+c.k);c.t=='m'?e.setValue(c.d):e.value=c.d});
- customElements.whenDefined('math-field').then(()=>{document.querySelectorAll('math-field').forEach(e=>{e.mathVirtualKeyboardPolicy='manual';e.smartFence=true});reset();calc()});
+ const S=D.sys;if(S){S.d=JSON.parse(JSON.stringify(S.def));S.n=S.def.n}
+ const F=()=>D.in.map(c=>c.t=='m'?`<div class="w"><label>${c.l}</label><math-field id="i_${c.k}"></math-field></div>`:`<div class="${c.t=='s'?'w':''}"><label>${c.l}</label><input id="i_${c.k}" value="${c.d}" inputmode="${c.t=='s'?'text':'decimal'}"></div>`).join('');
+ $('#mn').innerHTML=h+`<div class="pn">${S?`<label>${S.fix?`Sistema A·X = B (${S.n}×${S.n})`:`Sistema A·X = B &nbsp;<select id="sz">${[2,3,4,5,6,7,8,9,10].map(k=>`<option ${k==S.n?'selected':''}>${k}</option>`).join('')}</select>`} <span style="color:var(--mu)">Puedes pegar un rango copiado de Excel.</span></label><div id="gd" style="overflow:auto;margin:8px 0 14px"></div>`:''}<div class="g">${F()}</div><div class="bt"><button class="p" id="ca">Calcular</button><button class="s" id="rs">Restablecer ejemplo</button></div></div><div id="out"></div>`;
+ const grid=()=>{$('#gd').innerHTML=gridHTML(S)};
+ if(S){grid();$('#gd').onpaste=e=>{const t=e.target;if(t.dataset.i==null)return;e.preventDefault();e.clipboardData.getData('text').trim().split(/\r?\n/).forEach((r,a)=>r.split('\t').forEach((v,b)=>{const c=gcell(S,+t.dataset.i+a,+t.dataset.c+b);if(c)c.value=v.replace(',','.')}))};
+  const z=$('#sz');if(z)z.onchange=()=>{try{gridSave(S)}catch(e){}gridResize(S,+z.value);grid()}}
+ const reset=()=>{D.in.forEach(c=>{const e=$('#i_'+c.k);c.t=='m'?e.setValue(c.d):e.value=c.d});if(S){S.d=JSON.parse(JSON.stringify(S.def));S.n=S.def.n;const z=$('#sz');if(z)z.value=S.n;grid()}};
+ const mf=D.in.some(c=>c.t=='m');
+ const init=()=>{document.querySelectorAll('math-field').forEach(e=>{e.mathVirtualKeyboardPolicy='manual';e.smartFence=true});reset();calc()};
+ mf?customElements.whenDefined('math-field').then(init):init();
  $('#rs').onclick=()=>{reset();calc()};$('#ca').onclick=calc;
- function calc(){const p={},o=$('#out'),d=+$('#dec').value;try{D.in.forEach(c=>{const e=$('#i_'+c.k);p[c.k]=c.t=='m'?toExpr(e.value):e.value.replace(',','.')});
-  const R=D.run(p),L=R[R.length-1],N=v=>v==null?'—':Number.isInteger(v)?v:Math.abs(v)<1e-4&&v!=0?v.toExponential(4):v.toFixed(d);
-  o.innerHTML=`<div class="cd"><div>N° de iteraciones<b>${L.v[0]}</b></div><div>Error aproximado<b>${(+L.e).toFixed(6)} %</b></div><div>Error soportado<b>${(+p.es).toFixed(6)} %</b></div><div class="r">Raíz aproximada<b>${(+L.root).toFixed(d)}</b></div></div>`+(L.fin?'':`<p class="err">No llegó al error soportado en ${p.max} iteraciones.</p>`)+
-  `<div class="th"><b>Tabla de iteraciones</b><button class="s" id="cp">Copiar para Excel</button></div><div class="tw"><table><tr>${D.cols.map(c=>`<th>${c}</th>`).join('')}<th>Es (%)</th></tr>${R.map(r=>`<tr class="${r.fin?'f':''}">${r.v.map(v=>`<td>${N(v)}</td>`).join('')}<td>${r.fin?'fin':'—'}</td></tr>`).join('')}</table></div><div class="ch"><b>f(x) y aproximaciones de la raíz</b><canvas id="cv" height="130"></canvas></div>`;
-  $('#cp').onclick=()=>{navigator.clipboard.writeText([D.cols.concat('Es (%)').join('\t')].concat(R.map(r=>r.v.map(v=>v==null?'':String(v).replace('.',',')).join('\t')+'\t'+(r.fin?'fin':'')) ).join('\n'));$('#cp').textContent='¡Copiado!'};
-  const f=fn(p.f),xs=R.map(r=>r.x),lo=Math.min(...xs,...(p.xl?[+p.xl]:[])),hi=Math.max(...xs,...(p.xu?[+p.xu]:[])),w=(hi-lo||1)*.4,pts=[];
-  for(let i=0;i<=150;i++){const x=lo-w+(hi-lo+2*w)*i/150,y=f(x);if(isFinite(y))pts.push({x,y})}
-  const t={ticks:{color:'#8d9bb3'},grid:{color:'#22314c'}};chart&&chart.destroy();
-  chart=new Chart($('#cv'),{type:'scatter',data:{datasets:[{label:'f(x)',data:pts,showLine:true,pointRadius:0,borderColor:'#38bdf8'},{label:'Eje x',data:[{x:lo-w,y:0},{x:hi+w,y:0}],showLine:true,pointRadius:0,borderColor:'#94a3b8',borderDash:[5,5]},{label:D.ch,data:xs.map(x=>({x,y:0})),backgroundColor:'#a78bfa',pointRadius:5},{label:'Raíz',data:[{x:L.root,y:0}],backgroundColor:'#22c55e',pointRadius:7}]},options:{scales:{x:t,y:t},plugins:{legend:{labels:{color:'#e6ecf5'}}}}})
- }catch(e){o.innerHTML=`<p class="err">No se pudo calcular: ${e.message}. Revisa la función y los valores.</p>`}}}
+ function calc(){const o=$('#out');dd=+$('#dec').value;try{const p=S?(({A,B,X0})=>({A,B,X0}))(gridRead(S)):{};D.in.forEach(c=>{const e=$('#i_'+c.k);p[c.k]=c.t=='m'?toExpr(e.value):c.t=='s'?e.value:e.value.replace(',','.')});
+  const X=D.res?D.res(p):legacy(D,p);
+  o.innerHTML=CD(X.cards)+(X.warn?`<p class="err">${X.warn}</p>`:'')+X.tables.map(t=>TB(t.t,t.c,t.r,t.fin)).join('')+(X.chart?'<div class="ch"><b>f(x) y aproximaciones de la raíz</b><canvas id="cv" height="130"></canvas></div>':'');
+  const cp=$('.cp');if(cp)cp.onclick=()=>{const t=X.tables[0];navigator.clipboard.writeText([t.c.join('\t'),...t.r.map(r=>r.map(v=>v==null?'':String(v).replace('.',',')).join('\t'))].join('\n'));cp.textContent='¡Copiado!'};
+  X.chart&&draw(X.chart)}catch(e){o.innerHTML=`<p class="err">No se pudo calcular: ${e.message}</p>`}}}
 $('#dec').onchange=()=>{cur&&M[cur]&&$('#ca').click()};$('#bg').onclick=()=>$('#nv').classList.toggle('o');
 let ip;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;$('#iv').textContent='Instalar'});
 $('#iv').onclick=()=>ip?ip.prompt():alert('En Chrome: menú ⋮ (tres puntos) → "Instalar app" o "Agregar a la pantalla de inicio".');$('#ix').onclick=()=>$('#ib').remove();
